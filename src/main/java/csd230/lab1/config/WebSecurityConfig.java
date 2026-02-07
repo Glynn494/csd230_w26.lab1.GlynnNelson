@@ -29,6 +29,21 @@ public class WebSecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests((requests) -> requests
+                        .requestMatchers(
+                                "/v3/api-docs",          // The actual JSON data
+                                "/v3/api-docs/**",       // Support for groups
+                                "/swagger-ui/**",        // UI static resources
+                                "/swagger-ui.html",      // UI entry point
+                                "/v3/api-docs.yaml"     // YAML version
+                        ).permitAll()
+                        // 1. Allow public access to specific endpoints
+                        .requestMatchers("/h2-console/**",
+                                "/login",
+                                "/css/**",
+                                "/js/**",
+                                "/api/rest/**"           // allow unrestricted access to rest api for testing
+
+                        ).permitAll()
                         // Existing public endpoints
                         .requestMatchers("/h2-console/**", "/login", "/css/**", "/js/**").permitAll()
 

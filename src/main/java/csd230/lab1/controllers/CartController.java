@@ -33,18 +33,29 @@ public class CartController {
         return "cartDetails";
     }
     // 2. Add a specific book to the cart
+//    @GetMapping("/add/{bookId}")
+//    public String addToCart(@PathVariable Long bookId) {
+//        Long defaultCartId = 1L;
+//        CartEntity cart = cartRepository.findById(defaultCartId).orElse(null);
+//        BookEntity book = bookRepository.findById(bookId).orElse(null);
+//        if (cart != null && book != null) {
+//            cart.addProduct(book); // Uses the helper method in CartEntity
+//            cartRepository.save(cart); // Updates the Join Table
+//        }
+//        return "redirect:/books"; // Send them back to the shopping list
+//    }
     @GetMapping("/add/{bookId}")
     public String addToCart(@PathVariable Long bookId) {
-        Long defaultCartId = 1L;
-        CartEntity cart = cartRepository.findById(defaultCartId).orElse(null);
+        // Find the first available cart
+        CartEntity cart = cartRepository.findAll().stream().findFirst().orElse(null);
         BookEntity book = bookRepository.findById(bookId).orElse(null);
-        if (cart != null && book != null) {
-            cart.addProduct(book); // Uses the helper method in CartEntity
-            cartRepository.save(cart); // Updates the Join Table
-        }
-        return "redirect:/books"; // Send them back to the shopping list
-    }
 
+        if (cart != null && book != null) {
+            cart.addProduct(book);
+            cartRepository.save(cart);
+        }
+        return "redirect:/books";
+    }
     // 3. Remove item from cart
     @GetMapping("/remove/{bookId}")
     public String removeFromCart(@PathVariable Long bookId) {
